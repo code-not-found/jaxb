@@ -19,6 +19,7 @@
 
   <modules>
     <module>jaxb-unmarshal-string</module>
+    <module>jaxb-missing-rootelement</module>
   </modules>
 
 </project>

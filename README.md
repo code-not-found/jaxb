@@ -22,10 +22,10 @@ The tutorials are ordered as a learning path. If you are new to JAXB, start at t
 
 _Would you like to see another tutorial? [Open an issue](https://github.com/code-not-found/jaxb/issues)._
 
-| Tutorial | What you will learn | Status |
-| --- | --- | --- |
-| [JAXB Unmarshal XML String Example](jaxb-unmarshal-string/README.md) | Turn an XML `String` into a Java object with an `Unmarshaller` and a `StringReader` | Up to date |
-| [JAXB Missing @XmlRootElement Example](jaxb-missing-rootelement/README.md) | Marshal and unmarshal a class that has no `@XmlRootElement` annotation by wrapping it in a `JAXBElement` | Being updated |
+| Tutorial | What you will learn |
+| --- | --- |
+| [JAXB Unmarshal XML String Example](jaxb-unmarshal-string/README.md) | Turn an XML `String` into a Java object with an `Unmarshaller` and a `StringReader` |
+| [JAXB Missing @XmlRootElement Example](jaxb-missing-rootelement/README.md) | Marshal and unmarshal a class that has no `@XmlRootElement` annotation by wrapping it in a `JAXBElement` |
 
 ## Requirements
 
@@ -39,7 +39,7 @@ These tutorials used to target Java 8 and the `javax.xml.bind` API that was part
 ## References
 
 * [Jakarta XML Binding 4.0 specification](https://jakarta.ee/specifications/xml-binding/4.0/)
-* [Jakarta XML Binding API documentation (Javadoc)](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/)
+* [Jakarta XML Binding API documentation (Javadoc)](https://jakarta.ee/specifications/xml-binding/4.0/apidocs/jakarta.xml.bind/module-summary.html)
 * [Eclipse Implementation of JAXB - User Guide](https://eclipse-ee4j.github.io/jaxb-ri/4.0.10/docs/ch03.html)
 * [GitHub - jakartaee/jaxb-api](https://github.com/jakartaee/jaxb-api)
 * [Stack Overflow - JAXB Questions](https://stackoverflow.com/questions/tagged/jaxb)

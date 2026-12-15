@@ -51,7 +51,7 @@ Since Java 11 the JDK no longer contains JAXB, so you add it as two dependencies
 * `jakarta.xml.bind-api` is the API: the `jakarta.xml.bind` classes and annotations that our code uses.
 * `jaxb-runtime` is the [Eclipse Implementation of JAXB](https://eclipse-ee4j.github.io/jaxb-ri/), the implementation that `JAXBContext` finds at runtime. Our code doesn't use its classes, so it has the `runtime` scope.
 
-The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://assertj.github.io/doc/). The versions are properties, so you can see and change them in one place.
+The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://docs.assertj.dev/assertj-core/3.27/). The versions are properties, so you can see and change them in one place.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
