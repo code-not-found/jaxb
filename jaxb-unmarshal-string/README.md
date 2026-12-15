@@ -22,6 +22,8 @@ Tools used:
 
 * Jakarta XML Binding 4.0
 * Eclipse Implementation of JAXB 4.0
+* SLF4J 2.0
+* Logback 1.6
 * JUnit 6.1
 * AssertJ 3.27
 * Java 25
@@ -36,10 +38,13 @@ jaxb-unmarshal-string
 ├── mvnw.cmd
 ├── pom.xml
 └── src
-    ├── main/java/com/codenotfound/jaxb
-    │   ├── CarUnmarshaller.java
-    │   └── model
-    │       └── Car.java
+    ├── main
+    │   ├── java/com/codenotfound/jaxb
+    │   │   ├── CarUnmarshaller.java
+    │   │   └── model
+    │   │       └── Car.java
+    │   └── resources
+    │       └── logback.xml
     └── test/java/com/codenotfound/jaxb
         └── CarUnmarshallerTest.java
 ```
@@ -50,6 +55,7 @@ Since Java 11 the JDK no longer contains JAXB, so you add it as two dependencies
 
 * `jakarta.xml.bind-api` is the API: the `jakarta.xml.bind` classes and annotations that our code uses.
 * `jaxb-runtime` is the [Eclipse Implementation of JAXB](https://eclipse-ee4j.github.io/jaxb-ri/), the implementation that `JAXBContext` finds at runtime. Our code doesn't use its classes, so it has the `runtime` scope.
+* `slf4j-api` is the [SLF4J](https://www.slf4j.org/manual.html) logging API that our code logs with, and `logback-classic` is [Logback](https://logback.qos.ch/manual/introduction.html), the implementation that writes the log lines. Again, only the API is needed to compile.
 
 The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://docs.assertj.dev/assertj-core/3.27/). The versions are properties, so you can see and change them in one place.
 
@@ -74,6 +80,8 @@ The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://doc
 
     <jakarta.xml.bind-api.version>4.0.6</jakarta.xml.bind-api.version>
     <jaxb-runtime.version>4.0.10</jaxb-runtime.version>
+    <slf4j.version>2.0.20</slf4j.version>
+    <logback.version>1.6.8</logback.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
 
@@ -105,6 +113,18 @@ The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://doc
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
       <version>${jaxb-runtime.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- logging: the SLF4J API in the code, Logback as the implementation -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>${logback.version}</version>
       <scope>runtime</scope>
     </dependency>
 
@@ -146,7 +166,7 @@ The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://doc
 
 JAXB needs to know how the XML maps to the class. `@XmlRootElement` says that a `car` element can be the root of an XML document, and maps it to the `Car` class.
 
-`@XmlAccessorType(XmlAccessType.FIELD)` makes JAXB read and write the fields directly, so the class needs no setters. The `id` field becomes an XML attribute, `make` and `manufacturer` become child elements.
+`@XmlAccessorType(XmlAccessType.FIELD)` makes JAXB read and write the fields directly, so the class needs no setters. The `id` field becomes an XML attribute, `make` and `manufacturer` become child elements. The `toString()` method is for the log.
 
 ```java
 package com.codenotfound.jaxb.model;
@@ -181,6 +201,11 @@ public class Car {
   public String getManufacturer() {
     return manufacturer;
   }
+
+  @Override
+  public String toString() {
+    return "Car[id=" + id + ", make=" + make + ", manufacturer=" + manufacturer + "]";
+  }
 }
 ```
 
@@ -191,12 +216,15 @@ public class Car {
 
 The `Unmarshaller` has no `unmarshal(String)` method: it reads XML from a `File`, a `URL`, an `InputStream`, a `Reader`, a `Source` and a few more. So wrap the XML in a `StringReader` and pass that to `unmarshal(Reader)`.
 
-The unmarshaller returns an `Object`, so we cast it to `Car`.
+The unmarshaller returns an `Object`, so we cast it to `Car`. Then we log the result.
 
 ```java
 package com.codenotfound.jaxb;
 
 import java.io.StringReader;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.codenotfound.jaxb.model.Car;
 
@@ -205,6 +233,8 @@ import jakarta.xml.bind.JAXBException;
 import jakarta.xml.bind.Unmarshaller;
 
 public class CarUnmarshaller {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(CarUnmarshaller.class);
 
   // thread-safe and expensive to create: create it once and reuse it
   private final JAXBContext jaxbContext;
@@ -217,12 +247,38 @@ public class CarUnmarshaller {
     // not thread-safe, but cheap to create: create one per call
     Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
 
-    return (Car) unmarshaller.unmarshal(new StringReader(xml));
+    Car car = (Car) unmarshaller.unmarshal(new StringReader(xml));
+
+    LOGGER.info("unmarshalled {}", car);
+    return car;
   }
 }
 ```
 
 Creating a `JAXBContext` is expensive: JAXB inspects the classes and their annotations to build the mapping. The context is thread-safe, so create it once and reuse it. An `Unmarshaller` isn't thread-safe, but cheap to create, so create a new one every time. The [Performance and thread-safety section](https://eclipse-ee4j.github.io/jaxb-ri/4.0.10/docs/ch03.html#other-miscellaneous-topics-performance-and-thread-safety) of the JAXB user guide explains this in more detail.
+
+## Logging
+
+The `logback.xml` in `src/main/resources` configures Logback: it writes log lines to the console, shows only warnings and errors of libraries, and the `INFO` lines of our own `com.codenotfound` code.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+
+  <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n</pattern>
+    </encoder>
+  </appender>
+
+  <logger name="com.codenotfound" level="INFO" />
+
+  <root level="WARN">
+    <appender-ref ref="CONSOLE" />
+  </root>
+
+</configuration>
+```
 
 ## Testing the Unmarshaller
 
@@ -317,7 +373,8 @@ Run the tests with the Maven wrapper:
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.codenotfound.jaxb.CarUnmarshallerTest
-[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.162 s -- in com.codenotfound.jaxb.CarUnmarshallerTest
+18:42:51.762 INFO  [main] c.codenotfound.jaxb.CarUnmarshaller - unmarshalled Car[id=ABC-123, make=Passat, manufacturer=Volkswagen]
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.352 s -- in com.codenotfound.jaxb.CarUnmarshallerTest
 [INFO]
 [INFO] Results:
 [INFO]
@@ -326,6 +383,8 @@ Run the tests with the Maven wrapper:
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 ```
+
+Only the `unmarshal()` test logs a car: in the other tests unmarshalling fails before the log statement, and the `JAXB` helper class doesn't use our code.
 
 In this tutorial you learned how to unmarshal an XML `String` with a `StringReader`, why you create the `JAXBContext` only once, and which exceptions tell you that the XML doesn't fit.
 

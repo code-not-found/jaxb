@@ -39,4 +39,9 @@ public class Car {
   public String getManufacturer() {
     return manufacturer;
   }
+
+  @Override
+  public String toString() {
+    return "Car[id=" + id + ", make=" + make + ", manufacturer=" + manufacturer + "]";
+  }
 }

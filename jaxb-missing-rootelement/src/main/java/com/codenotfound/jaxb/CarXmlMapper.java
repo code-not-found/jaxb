@@ -6,6 +6,9 @@ import java.io.StringWriter;
 import javax.xml.namespace.QName;
 import javax.xml.transform.stream.StreamSource;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.codenotfound.jaxb.model.Car;
 
 import jakarta.xml.bind.JAXBContext;
@@ -15,6 +18,8 @@ import jakarta.xml.bind.Marshaller;
 import jakarta.xml.bind.Unmarshaller;
 
 public class CarXmlMapper {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(CarXmlMapper.class);
 
   // the name of the root element, which Car can't provide without @XmlRootElement
   private static final QName CAR = new QName("car");
@@ -33,7 +38,10 @@ public class CarXmlMapper {
 
     StringWriter writer = new StringWriter();
     marshaller.marshal(root, writer);
-    return writer.toString();
+    String xml = writer.toString();
+
+    LOGGER.info("marshalled {} to XML:\n{}", car, xml.strip());
+    return xml;
   }
 
   public Car unmarshal(String xml) throws JAXBException {
@@ -41,6 +49,9 @@ public class CarXmlMapper {
 
     JAXBElement<Car> root =
         unmarshaller.unmarshal(new StreamSource(new StringReader(xml)), Car.class);
-    return root.getValue();
+    Car car = root.getValue();
+
+    LOGGER.info("unmarshalled {} from root element <{}>", car, root.getName());
+    return car;
   }
 }

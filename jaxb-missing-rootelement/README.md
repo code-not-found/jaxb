@@ -30,6 +30,8 @@ Tools used:
 
 * Jakarta XML Binding 4.0
 * Eclipse Implementation of JAXB 4.0
+* SLF4J 2.0
+* Logback 1.6
 * JUnit 6.1
 * AssertJ 3.27
 * Java 25
@@ -44,17 +46,20 @@ jaxb-missing-rootelement
 ├── mvnw.cmd
 ├── pom.xml
 └── src
-    ├── main/java/com/codenotfound/jaxb
-    │   ├── CarXmlMapper.java
-    │   └── model
-    │       └── Car.java
+    ├── main
+    │   ├── java/com/codenotfound/jaxb
+    │   │   ├── CarXmlMapper.java
+    │   │   └── model
+    │   │       └── Car.java
+    │   └── resources
+    │       └── logback.xml
     └── test/java/com/codenotfound/jaxb
         └── CarXmlMapperTest.java
 ```
 
 ## Maven Setup
 
-The project has the same dependencies as the [JAXB Unmarshal XML String Example](../jaxb-unmarshal-string/README.md#maven-setup), which explains them.
+The project has the same dependencies and the same `logback.xml` as the [JAXB Unmarshal XML String Example](../jaxb-unmarshal-string/README.md#maven-setup), which explains them.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -77,6 +82,8 @@ The project has the same dependencies as the [JAXB Unmarshal XML String Example]
 
     <jakarta.xml.bind-api.version>4.0.6</jakarta.xml.bind-api.version>
     <jaxb-runtime.version>4.0.10</jaxb-runtime.version>
+    <slf4j.version>2.0.20</slf4j.version>
+    <logback.version>1.6.8</logback.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
 
@@ -108,6 +115,18 @@ The project has the same dependencies as the [JAXB Unmarshal XML String Example]
       <groupId>org.glassfish.jaxb</groupId>
       <artifactId>jaxb-runtime</artifactId>
       <version>${jaxb-runtime.version}</version>
+      <scope>runtime</scope>
+    </dependency>
+    <!-- logging: the SLF4J API in the code, Logback as the implementation -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>ch.qos.logback</groupId>
+      <artifactId>logback-classic</artifactId>
+      <version>${logback.version}</version>
       <scope>runtime</scope>
     </dependency>
 
@@ -180,7 +199,7 @@ public class Car {
   }
 ```
 
-The getters are the same as in the previous tutorial.
+The getters and the `toString()` method are the same as in the previous tutorial.
 
 ## Marshal Without @XmlRootElement
 
@@ -215,7 +234,7 @@ A `JAXBElement` is an object together with the name of its XML element. It is wh
 2. Create a `JAXBElement` with that name, the class and the object.
 3. Pass the `JAXBElement` to the `marshal()` method instead of the object.
 
-The `JAXB_FORMATTED_OUTPUT` property indents the XML, so it's easier to read.
+The `JAXB_FORMATTED_OUTPUT` property indents the XML, so it's easier to read. We log the XML before we return it.
 
 ```java
   // the name of the root element, which Car can't provide without @XmlRootElement
@@ -235,7 +254,10 @@ The `JAXB_FORMATTED_OUTPUT` property indents the XML, so it's easier to read.
 
     StringWriter writer = new StringWriter();
     marshaller.marshal(root, writer);
-    return writer.toString();
+    String xml = writer.toString();
+
+    LOGGER.info("marshalled {} to XML:\n{}", car, xml.strip());
+    return xml;
   }
 ```
 
@@ -293,7 +315,7 @@ jakarta.xml.bind.UnmarshalException: unexpected element (uri:"", local:"car"). E
 
 The `Unmarshaller` has `unmarshal()` methods that take the class to create as a second argument. They read from a `Source`, a DOM `Node`, an `XMLStreamReader` or an `XMLEventReader`, so we wrap the `StringReader` in a `StreamSource`.
 
-They return a `JAXBElement`: `getValue()` gives the `Car`, `getName()` the name of the root element that was read.
+They return a `JAXBElement`: `getValue()` gives the `Car`, `getName()` the name of the root element that was read. We log both.
 
 ```java
   public Car unmarshal(String xml) throws JAXBException {
@@ -301,7 +323,10 @@ They return a `JAXBElement`: `getValue()` gives the `Car`, `getName()` the name 
 
     JAXBElement<Car> root =
         unmarshaller.unmarshal(new StreamSource(new StringReader(xml)), Car.class);
-    return root.getValue();
+    Car car = root.getValue();
+
+    LOGGER.info("unmarshalled {} from root element <{}>", car, root.getName());
+    return car;
   }
 ```
 
@@ -343,7 +368,15 @@ Run the tests with the Maven wrapper:
 [INFO]  T E S T S
 [INFO] -------------------------------------------------------
 [INFO] Running com.codenotfound.jaxb.CarXmlMapperTest
-[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.175 s -- in com.codenotfound.jaxb.CarXmlMapperTest
+18:43:57.034 INFO  [main] com.codenotfound.jaxb.CarXmlMapper - unmarshalled Car[id=DEF-456, make=Golf, manufacturer=Volkswagen] from root element <car>
+18:43:57.104 INFO  [main] com.codenotfound.jaxb.CarXmlMapper - unmarshalled Car[id=GHI-789, make=Actros, manufacturer=null] from root element <truck>
+18:43:57.115 INFO  [main] com.codenotfound.jaxb.CarXmlMapper - marshalled Car[id=ABC-123, make=Passat, manufacturer=Volkswagen] to XML:
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<car id="ABC-123">
+    <make>Passat</make>
+    <manufacturer>Volkswagen</manufacturer>
+</car>
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.349 s -- in com.codenotfound.jaxb.CarXmlMapperTest
 [INFO]
 [INFO] Results:
 [INFO]
@@ -352,6 +385,8 @@ Run the tests with the Maven wrapper:
 [INFO] ------------------------------------------------------------------------
 [INFO] BUILD SUCCESS
 ```
+
+The test methods run in an order that JUnit picks. The log line with `<truck>` shows that JAXB made a `Car` from a truck: only the name of the root element gives it away.
 
 In this tutorial you learned why JAXB needs a root element, how to marshal an object without `@XmlRootElement` by wrapping it in a `JAXBElement`, and how to unmarshal it by passing the class to the `unmarshal()` method.
 
