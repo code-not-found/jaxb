@@ -1,47 +1,33 @@
 package com.codenotfound.jaxb.model;
 
-import javax.xml.bind.annotation.XmlAttribute;
-import javax.xml.bind.annotation.XmlElement;
-import javax.xml.bind.annotation.XmlRootElement;
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
+import jakarta.xml.bind.annotation.XmlAttribute;
+import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlRootElement;
 
-@XmlRootElement(namespace = "com.codenotfound.jaxb.model",
-    name = "Car")
+@XmlRootElement(name = "car")
+@XmlAccessorType(XmlAccessType.FIELD)
 public class Car {
 
-  private String make;
-  private String manufacturer;
+  @XmlAttribute
   private String id;
 
-  public String getMake() {
-    return make;
-  }
+  @XmlElement
+  private String make;
 
   @XmlElement
-  public void setMake(String make) {
-    this.make = make;
-  }
-
-  public String getManufacturer() {
-    return manufacturer;
-  }
-
-  @XmlElement
-  public void setManufacturer(String manufacturer) {
-    this.manufacturer = manufacturer;
-  }
+  private String manufacturer;
 
   public String getId() {
     return id;
   }
 
-  @XmlAttribute
-  public void setId(String id) {
-    this.id = id;
+  public String getMake() {
+    return make;
   }
 
-  @Override
-  public String toString() {
-    return "Car [" + "make=" + make + ", manufacturer=" + manufacturer
-        + ", id=" + id + "]";
+  public String getManufacturer() {
+    return manufacturer;
   }
 }

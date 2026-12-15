@@ -18,6 +18,7 @@
   <url>https://github.com/code-not-found/jaxb</url>
 
   <modules>
+    <module>jaxb-unmarshal-string</module>
   </modules>
 
 </project>
