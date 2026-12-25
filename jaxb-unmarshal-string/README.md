@@ -1,5 +1,7 @@
 # JAXB Unmarshal XML String Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jaxb-unmarshal-string/)._
+
 This guide walks you through turning an XML document that you have as a `String` into a Java object with [Jakarta XML Binding](https://jakarta.ee/specifications/xml-binding/) (JAXB).
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a small Java class that unmarshals the XML of a car into a `Car` 
 
 ## What You Need
 
-* About 15 minutes
+* About 7 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 17 or later. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you.

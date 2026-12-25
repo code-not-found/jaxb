@@ -1,5 +1,7 @@
 # JAXB Missing @XmlRootElement Example
 
+_This tutorial is also on [codenotfound.com](https://codenotfound.com/blog/jaxb-missing-rootelement/)._
+
 This guide walks you through marshalling and unmarshalling a class that has no `@XmlRootElement` annotation with [Jakarta XML Binding](https://jakarta.ee/specifications/xml-binding/) (JAXB). Without that annotation, JAXB doesn't know which XML element to use for the object, and fails.
 
 ## What You Will Build
@@ -8,7 +10,7 @@ You will build a small Java class that writes a `Car` object as XML and reads it
 
 ## What You Need
 
-* About 15 minutes
+* About 7 minutes to read
 * A favorite text editor or IDE
 * A JDK, version 17 or later. The example uses Java 25.
 * Nothing else: the Maven wrapper downloads Maven for you.
