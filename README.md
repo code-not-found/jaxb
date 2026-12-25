@@ -6,6 +6,8 @@
 [![Coverage](https://sonarcloud.io/api/project_badges/measure?project=code-not-found_jaxb&metric=coverage)](https://sonarcloud.io/summary/new_code?id=code-not-found_jaxb)
 [![MIT licensed](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 
+_These tutorials are also on [codenotfound.com](https://codenotfound.com/topics/jaxb/)._
+
 Hands-on tutorials that show how to convert Java objects to XML and back with [Jakarta XML Binding](https://jakarta.ee/specifications/xml-binding/) (JAXB).
 
 Every tutorial is a **self-contained Maven project** with detailed explanations, working source code and tests that prove it works. The explanation lives in the `README.md` of each folder, right next to the code it describes. Everything is built and tested on every change with **Jakarta XML Binding 4** and **Java 25**. The examples are plain Java: no framework needed.
