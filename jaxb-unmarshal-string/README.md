@@ -83,7 +83,7 @@ The tests use [JUnit](https://docs.junit.org/current/) and [AssertJ](https://doc
     <jakarta.xml.bind-api.version>4.0.6</jakarta.xml.bind-api.version>
     <jaxb-runtime.version>4.0.10</jaxb-runtime.version>
     <slf4j.version>2.0.20</slf4j.version>
-    <logback.version>1.6.8</logback.version>
+    <logback.version>1.6.10</logback.version>
     <junit.version>6.1.3</junit.version>
     <assertj.version>3.27.7</assertj.version>
 
